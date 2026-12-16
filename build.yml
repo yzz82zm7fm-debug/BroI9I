@@ -1,0 +1,22 @@
+name: Build JAR
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o '*.zip'
+      - run: sed -i "s/version '1.14.0'/version '1.14.10'/" BroI9Client/build.gradle
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.2.1
+      - run: gradle build --no-daemon
+        working-directory: BroI9Client
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BroI9Client-jar
+          path: BroI9Client/build/libs/*.jar
